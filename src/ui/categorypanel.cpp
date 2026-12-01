@@ -33,6 +33,8 @@ void CategoryPanel::populate(QVBoxLayout *layout, const MenuItem &item)
             const QString cmd = s.command;
             connect(btn, &QPushButton::clicked, this, [this, cmd] {
                 QStringList parts = cmd.split(' ', Qt::SkipEmptyParts);
+                if (parts.isEmpty())
+                    return;
                 const QString fn = parts.takeFirst();
                 emit commandRequested(fn, parts);
             });

@@ -51,8 +51,10 @@ MainWindow::MainWindow(const ConfigReader &reader, QWidget *parent)
         m_status->setText(QString("Idle - last command exited with code %1").arg(code));
     });
     connect(&m_api, &APIHandler::commandError, this, [this](const QString &err) {
-        m_busy->hide();
-        m_status->setText("Error: " + err);
+        if (!m_api.isRunning()) {
+            m_busy->hide();
+            m_status->setText("Error: " + err);
+        }
         QMessageBox::warning(this, "Command error", err);
     });
 }

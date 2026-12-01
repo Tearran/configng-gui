@@ -23,17 +23,21 @@ int main(int argc, char *argv[])
                << "./resources/config.jobs.json";
 
     ConfigReader reader;
-    QString error;
+    QStringList errors;
     bool loaded = false;
     for (const QString &c : candidates) {
+        QString error;
         if (reader.load(c, &error)) {
             loaded = true;
             break;
         }
+        errors << error;
     }
     if (!loaded) {
-        QMessageBox::critical(nullptr, "configng-gui",
-                              "Could not load config.jobs.json: " + error);
+        QMessageBox dialog(QMessageBox::Critical, "configng-gui", QString(), QMessageBox::Ok);
+        dialog.setTextFormat(Qt::PlainText);
+        dialog.setText("Could not load config.jobs.json:\n" + errors.join('\n'));
+        dialog.exec();
         return 1;
     }
 

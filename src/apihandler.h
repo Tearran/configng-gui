@@ -1,4 +1,5 @@
 #pragma once
+#include <QByteArray>
 #include <QObject>
 #include <QProcess>
 #include <QStringList>
@@ -34,5 +35,5 @@ private:
     QString m_program = "armbian-config";
     bool m_privileged = true;
     QString m_result;
-    QString m_buf[2];
+    QByteArray m_buf[2];
 };

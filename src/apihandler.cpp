@@ -22,8 +22,12 @@ bool APIHandler::polkitAvailable()
 QStringList APIHandler::buildCommand(const QString &function, const QStringList &args) const
 {
     QStringList cmd;
-    if (m_privileged && geteuid() != 0)
-        cmd << (polkitAvailable() ? "pkexec" : "sudo");
+    if (m_privileged && geteuid() != 0) {
+        if (polkitAvailable())
+            cmd << "pkexec";
+        else
+            cmd << "sudo" << "-A";
+    }
     cmd << m_program << "--api" << function << args;
     return cmd;
 }
@@ -54,11 +58,12 @@ bool APIHandler::executeCommand(const QString &function, const QStringList &args
     connect(m_process, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this,
             [this, callbackReceiver](int code, QProcess::ExitStatus st) {
                 for (bool e : {false, true}) {
-                    QString &b = m_buf[e];
-                    if (!b.isEmpty()) {
-                        m_result += b + '\n';
-                        emit commandOutput(b);
-                        b.clear();
+                    readOutput(e);
+                    if (!m_buf[e].isEmpty()) {
+                        const QString line = QString::fromUtf8(m_buf[e]);
+                        m_buf[e].clear();
+                        m_result += line + '\n';
+                        emit commandOutput(line);
                     }
                 }
                 if (st == QProcess::CrashExit) {
@@ -79,12 +84,12 @@ bool APIHandler::executeCommand(const QString &function, const QStringList &args
 
 void APIHandler::readOutput(bool isErr)
 {
-    m_buf[isErr] += QString::fromUtf8(isErr ? m_process->readAllStandardError()
-                                            : m_process->readAllStandardOutput());
+    QByteArray &buffer = m_buf[isErr];
+    buffer += isErr ? m_process->readAllStandardError() : m_process->readAllStandardOutput();
     int nl;
-    while ((nl = m_buf[isErr].indexOf('\n')) >= 0) {
-        const QString line = m_buf[isErr].left(nl);
-        m_buf[isErr].remove(0, nl + 1);
+    while ((nl = buffer.indexOf('\n')) >= 0) {
+        const QString line = QString::fromUtf8(buffer.constData(), nl);
+        buffer.remove(0, nl + 1);
         m_result += line + '\n';
         emit commandOutput(line);
     }

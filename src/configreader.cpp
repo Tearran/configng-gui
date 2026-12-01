@@ -32,7 +32,11 @@ bool ConfigReader::load(const QString &path, QString *error)
         if (error) *error = QString("Cannot open %1: %2").arg(path, f.errorString());
         return false;
     }
-    return loadFromJson(f.readAll(), error);
+    if (loadFromJson(f.readAll(), error))
+        return true;
+    if (error)
+        *error = QString("%1: %2").arg(path, *error);
+    return false;
 }
 
 bool ConfigReader::loadFromJson(const QByteArray &json, QString *error)
