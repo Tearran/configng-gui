@@ -1,0 +1,38 @@
+name: CI - Build & Test
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y qtbase5-dev cmake build-essential dpkg-dev
+
+      - name: Build
+        run: |
+          cmake -S . -B build
+          cmake --build build --parallel 2
+
+      - name: Run unit tests
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: ctest --test-dir build --output-on-failure --no-tests=error
+
+      - name: Build Debian package
+        working-directory: build
+        run: cpack -G DEB
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: configng-gui-deb
+          path: build/*.deb
+          if-no-files-found: error
