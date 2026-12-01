@@ -1,0 +1,14 @@
+Source: configng-gui
+Section: admin
+Priority: optional
+Maintainer: Armbian <info@armbian.com>
+Build-Depends: debhelper-compat (= 13), cmake, qtbase5-dev (>= 5.15)
+Standards-Version: 4.5.0
+
+Package: armbian-configng-gui
+Architecture: any
+Depends: ${shlibs:Depends}, ${misc:Depends}, armbian-config (>= 24.8.4.1013.205248)
+Recommends: policykit-1
+Description: Qt GUI for Armbian Config
+ Graphical front end that calls "armbian-config --api" with polkit
+ (or sudo) privilege escalation.

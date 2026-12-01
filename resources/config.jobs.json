@@ -1,0 +1,19 @@
+{
+  "menu": [
+    {"id": "System", "description": "System settings", "sub": [
+      {"id": "SY001", "description": "List Packages", "command": "pkg_list", "status": "stable"},
+      {"id": "SY002", "description": "Install Headers", "command": "module_headers install", "status": "stable"},
+      {"id": "SY003", "description": "Remove Headers", "command": "module_headers remove", "status": "stable"}
+    ]},
+    {"id": "Network", "description": "Network settings", "sub": [
+      {"id": "NE001", "description": "Show network status", "command": "network_status", "status": "stable"}
+    ]},
+    {"id": "Localisation", "description": "Localisation settings", "sub": [
+      {"id": "LO001", "description": "Show locale", "command": "locale_status", "status": "stable"}
+    ]},
+    {"id": "Software", "description": "Software management", "sub": [
+      {"id": "SW001", "description": "Install Cockpit", "command": "module_cockpit install", "status": "stable"},
+      {"id": "SW002", "description": "Remove Cockpit", "command": "module_cockpit remove", "status": "stable"}
+    ]}
+  ]
+}
