@@ -42,6 +42,21 @@ private slots:
         QCOMPARE(r.getMenuCategories(), QStringList{"System"});
         QCOMPARE(r.findById("A").command, QString("c x"));
     }
+    void installedConfigReader()
+    {
+        const QString path = qEnvironmentVariable("CONFIG_JOBS_FILE");
+        if (path.isEmpty())
+            QSKIP("CONFIG_JOBS_FILE is not set");
+        ConfigReader r;
+        QString error;
+        QVERIFY2(r.load(path, &error), qPrintable(error));
+        for (const QString &category : {QStringLiteral("System"), QStringLiteral("Network"),
+                                        QStringLiteral("Localisation"), QStringLiteral("Software")}) {
+            const MenuItem item = r.findById(category);
+            QVERIFY2(item.isValid(), qPrintable(category));
+            QVERIFY2(!item.sub.isEmpty(), qPrintable(category));
+        }
+    }
 };
 
 QTEST_MAIN(TestAPIHandler)

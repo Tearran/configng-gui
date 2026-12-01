@@ -14,7 +14,27 @@ jobs:
       - name: Install dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y qtbase5-dev cmake build-essential dpkg-dev
+          sudo apt-get install -y qtbase5-dev cmake build-essential dpkg-dev wget gpg jq ca-certificates
+
+      - name: Add Armbian GPG key and repository
+        run: |
+          wget -qO - https://apt.armbian.com/armbian.key | gpg --dearmor | sudo tee /usr/share/keyrings/armbian.gpg > /dev/null
+          printf '%s\n' \
+            'Types: deb' \
+            'URIs: https://github.armbian.com/configng' \
+            'Suites: stable' \
+            'Components: main' \
+            'Signed-By: /usr/share/keyrings/armbian.gpg' \
+            | sudo tee /etc/apt/sources.list.d/armbian-config.sources > /dev/null
+          sudo apt-get update --error-on=any
+
+      - name: Install armbian-config
+        run: sudo apt-get install -y armbian-config
+
+      - name: Extract real config.jobs.json
+        run: |
+          cp /usr/lib/armbian-config/config.jobs.json resources/config.jobs.json
+          jq -e 'type == "object" and (.menu | type == "array" and length > 0)' resources/config.jobs.json > /dev/null
 
       - name: Build
         run: |
@@ -24,6 +44,7 @@ jobs:
       - name: Run unit tests
         env:
           QT_QPA_PLATFORM: offscreen
+          CONFIG_JOBS_FILE: ${{ github.workspace }}/resources/config.jobs.json
         run: ctest --test-dir build --output-on-failure --no-tests=error
 
       - name: Build Debian package
